@@ -62,6 +62,22 @@ example (d : ℤ) : (∃ f : C(G,G), HasMultiplier f 15 d) ↔ Odd d ∨ 8 ∣ d
 
 example : SU4.CorollaryB := SU4.main
 
+example (d : ℤ) : (∃ f : C(SU4, SU4), degree f = d) ↔ Odd d ∨ 8 ∣ d :=
+  SU4.selfMapDegrees d
+
+-- Recover the original homology equation for each individual map.
+open AlgebraicTopology CategoryTheory in
+example (f : C(Matrix.specialUnitaryGroup (Fin 4) ℂ, Matrix.specialUnitaryGroup (Fin 4) ℂ))
+    (d : ℤ) :
+    degree f = d ↔
+      ((singularHomologyFunctor (ModuleCat.{0} ℤ) 15).obj (ModuleCat.of ℤ ℤ)).map
+        (TopCat.ofHom f) = d • 𝟙 _ :=
+  degree_eq_iff_homology f d
+
+example : degree (diagonal 3 (-1)) = 16 := by
+  rw [degree_eq_iff_hasDegree]
+  exact witness_hasDegree (d := 16) (Or.inr (by decide))
+
 -- Check the statement against the matrix group and the actual pullback
 -- on the quotient of integral singular cocycles.
 example (d : ℤ) :
@@ -99,6 +115,7 @@ example (u : Generators) (h : AxisTests) (s : ConjugationSigns u)
 #print axioms SU4.necessity
 #print axioms SU4.main
 #print axioms SU4.hasDegree_iff_homology
+#print axioms SU4.degree_eq_iff_homology
 #print axioms SU4.selfMapDegrees
 #print axioms SU4.corollaryB_of_secondary
 #print axioms SU4.corollaryB_of_operations

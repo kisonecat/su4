@@ -78,9 +78,9 @@ automation:
 fidelity:
   divergences: >-
     No known difference in the mathematical statement of Corollary B.
-    The Challenge expresses degree by the induced endomorphism of top
-    integral singular homology. The Solution proves its equivalence with
-    the cohomological multiplier used internally. The proof strategy
+    The Challenge defines degree as the integer by which a map acts on
+    top integral singular homology. The Solution proves that this integer
+    agrees with the cohomological multiplier used internally. The proof strategy
     differs from the paper as described in the source note.
 
 review:
@@ -100,9 +100,8 @@ alignment:
       module: Solution
       status: proved
       note: >-
-        For each integer d the statement quantifies over all continuous
-        self-maps and requires the induced map on H₁₅(SU(4), ℤ) to be d
-        times the identity. SU4.hasDegree_iff_homology proves the conversion
-        used to apply SU4.main.
+        SU4.degree_eq_iff_homology proves that degree f = d exactly when
+        f induces d times the identity on H₁₅(SU(4), ℤ). The classification
+        follows from SU4.main via SU4.degree_eq_iff_hasDegree.
 
 acknowledgements: "This formalization uses Lean, Mathlib and Tau Ceti."

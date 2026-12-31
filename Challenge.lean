@@ -16,20 +16,28 @@ open AlgebraicTopology CategoryTheory
 
 This is Corollary B on page 388 of Jim Fowler and Chris Kennedy,
 *Constructions of self-maps of SU(4) via Postnikov towers* (2020).
-The domain is the group of complex special unitary matrices with its
-usual topology. No group homomorphism or basepoint condition is required.
+The maps are continuous. They need not respect multiplication or fix
+the identity.
 -/
 
--- Comparator reads this statement separately from the proof in Solution.
+/-- The group of complex special unitary 4 × 4 matrices with its usual topology. -/
+abbrev SU4 : Type := Matrix.specialUnitaryGroup (Fin 4) ℂ
+
+namespace SU4
+
+/-- The degree of `f` is the unique integer by which it multiplies
+H₁₅(SU(4), ℤ). This group is infinite cyclic, so the choice of generator
+does not affect the degree. -/
+@[expose] noncomputable def degree (f : C(SU4, SU4)) : ℤ :=
+  let H₁₅ := (singularHomologyFunctor (ModuleCat.{0} ℤ) 15).obj (ModuleCat.of ℤ ℤ)
+  Classical.epsilon fun d : ℤ => H₁₅.map (TopCat.ofHom f) = d • 𝟙 _
+
+-- Keep the warning for Comparator's intentional placeholder local to this theorem.
 set_option warningAsError false in
-/-- Fowler and Kennedy, Corollary B. A continuous self-map of SU(4) of degree
-`d` exists exactly when `d` is odd or divisible by eight. Degree means the
-induced map on integral singular homology in dimension 15 is `d` times the
-identity. This group is infinite cyclic, so either generator gives the
-same integer. -/
-theorem SU4.selfMapDegrees (d : ℤ) :
-    (∃ f : C(Matrix.specialUnitaryGroup (Fin 4) ℂ, Matrix.specialUnitaryGroup (Fin 4) ℂ),
-      ((singularHomologyFunctor (ModuleCat.{0} ℤ) 15).obj (ModuleCat.of ℤ ℤ)).map
-        (TopCat.ofHom f) = d • 𝟙 _) ↔
-    Odd d ∨ 8 ∣ d := by
+/-- Fowler and Kennedy, Corollary B. The degrees of continuous self-maps
+of SU(4) are precisely the odd integers and the multiples of eight. -/
+theorem selfMapDegrees (d : ℤ) :
+    (∃ f : C(SU4, SU4), degree f = d) ↔ Odd d ∨ 8 ∣ d := by
   sorry
+
+end SU4

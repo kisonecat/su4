@@ -11,14 +11,24 @@ the way three odd-dimensional cohomology classes interact under pullback.
 
 ## Statement for Palomar
 
-[`SU4.selfMapDegrees`](Challenge.lean) uses only Mathlib. It quantifies over
-all continuous self-maps of the group of complex special unitary $4\times4$
-matrices. It asks when the induced endomorphism of $H_{15}(SU(4);\mathbb Z)$
-is $d$ times the identity. Since this group is infinite cyclic, the equation
-is equivalent to sending a fundamental class to $d$ times itself. Choosing
-the opposite orientation gives the same equation for a self-map.
+[`Challenge.lean`](Challenge.lean) states the result using only Mathlib.
+`SU4` is the group of complex special unitary $4\times4$ matrices with its
+usual topology. The theorem quantifies over all continuous self-maps.
 
-[Solution.lean](Solution.lean) proves that statement without hypotheses.
+```lean
+import Solution
+open SU4
+
+example (d : ℤ) : (∃ f : C(SU4, SU4), degree f = d) ↔ Odd d ∨ 8 ∣ d :=
+  SU4.selfMapDegrees d
+```
+
+`degree f` uses `Classical.epsilon` to select the integer by which $f$ acts
+on $H_{15}(SU(4);\mathbb Z)$. This group is infinite cyclic, so the integer
+exists, is unique and is independent of the choice of generator.
+
+In [Solution.lean](Solution.lean), `SU4.degree_eq_iff_homology` proves that
+`degree f = d` holds exactly when the induced map is $d$ times the identity.
 [`SU4.hasDegree_iff_homology`](SU4/HomologyDegree.lean) proves that the
 homology equation agrees with the cohomological definition of degree in
 [`SU4.main`](SU4/Main.lean). The Kronecker pairing identifies cohomology
@@ -33,18 +43,6 @@ the same theorem name and must be checked separately.
 
 [formalization.yaml](formalization.yaml) records the source, scope, use of
 AI, and review status following the [Palomar submission guide](https://palomar-registry.org/how-to-submit).
-
-```lean
-import Solution
-
-#check SU4.selfMapDegrees
-#print axioms SU4.selfMapDegrees
-#check SU4.main
-
-example (d : ℤ) :
-    (∃ f : C(SU4.G, SU4.G), SU4.HasDegree f d) ↔ Odd d ∨ 8 ∣ d :=
-  SU4.main d
-```
 
 [`SU4.realization`](SU4/Conjugation.lean) gives explicit witnesses.
 [`SU4.necessity`](SU4/Main.lean) proves the restriction on degrees.
@@ -95,8 +93,13 @@ separate conditional results.
 ```lean
 module
 import SU4
+import Solution
 meta import SU4.Arithmetic
 
+#check SU4.degree
+#check SU4.degree_eq_iff_homology
+#check SU4.selfMapDegrees
+#print axioms SU4.selfMapDegrees
 #print SU4.CorollaryB
 #print SU4.TheoremA
 #check SU4.main
