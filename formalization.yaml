@@ -1,0 +1,108 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Degrees of continuous self-maps of SU(4)"
+  description: >-
+    A continuous self-map of the special unitary group SU(4) of degree d
+    exists exactly when d is odd or divisible by eight. This proves
+    Fowler and Kennedy's Corollary B for all integers, including zero and
+    negative degrees. The proof uses cohomology operations on SU(4) and
+    its based loop space for necessity, and explicit products of powers
+    of the identity and complex conjugation for realization.
+  authors: ["Jim Fowler"]
+  responsible_maintainers: ["Jim Fowler"]
+  license: "Apache-2.0"
+
+classification:
+  arxiv: ["math.AT"]
+  msc2020: ["55M25", "57T10"]
+
+sources:
+  - title: "Constructions of self-maps of SU(4) via Postnikov towers"
+    type: paper
+    authors: ["Jim Fowler", "Chris Kennedy"]
+    id: "https://doi.org/10.4310/HHA.2020.v22.n2.a23"
+    location: "Homology, Homotopy and Applications 22 (2020), no. 2, 387–399, Corollary B on p. 388"
+    relationship: independently-proves
+    note: >-
+      The paper supplies the statement, the multidegree approach and the
+      realization construction in section 5. The formal proof derives
+      the degree restriction directly from two parity congruences.
+      The second uses the based loop space in place of the secondary
+      cohomology operation of section 4.2.
+
+related_formalizations:
+  - id: "https://github.com/TauCetiProject/TauCeti/tree/8da081f38942c3b2b4930ac863f772106d6ef9d8"
+    relationship: builds-on
+    note: >-
+      The proof uses Tau Ceti's algebraic topology library. SU4/Bundle.lean
+      adapts its sphere fibration argument for SU(3) to compute the homology
+      of SU(4). The Challenge imports only Mathlib.
+
+status:
+  scope: >-
+    The full equivalence in Corollary B is proved for continuous self-maps
+    of the complex matrix group SU(4), with no additional assumptions.
+    Theorem A on multidegrees remains conditional and is outside this claim.
+    The only deliberate placeholder is in the independent Challenge.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Quot.sound", "Classical.choice"]
+  main_results:
+    - declaration: "SU4.selfMapDegrees"
+      file: "Solution.lean"
+      comparator_config: "comparator.json"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      literature_dependencies: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6"]
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        Codex read the source paper, developed the mathematical arguments,
+        wrote the Lean definitions, proofs, tests and documentation, and
+        iterated using local Lean and Lake feedback. It also prepared the
+        Comparator statement, proof and metadata.
+      prompting_notes: >-
+        The human requested a complete formalization of Corollary B
+        for actual continuous maps with integral singular cohomology,
+        asked for the use of Tau Ceti, and requested the Palomar setup.
+  notes: >-
+    The human chose the problem and directed the project. The AI agent did
+    the substantive Lean implementation and developed the loop-space argument.
+
+fidelity:
+  divergences: >-
+    No known difference in the mathematical statement of Corollary B.
+    The Challenge expresses degree by the induced endomorphism of top
+    integral singular homology. The Solution proves its equivalence with
+    the cohomological multiplier used internally. The proof strategy
+    differs from the paper as described in the source note.
+
+review:
+  status: self-assessed
+  notes: >-
+    The same AI agent checked the statement against Corollary B on p. 388,
+    compared the elaborated types, ran the build and tests, and checked
+    axiom dependencies. Local sandboxed Comparator accepted the Solution.
+    The con-ron kernel also accepted its export in verified mode. The runs
+    used cached dependencies. No independent human review is claimed.
+
+alignment:
+  namespace: SU4
+  statements:
+    - source: "Fowler and Kennedy, Corollary B"
+      lean: "SU4.selfMapDegrees"
+      module: Solution
+      status: proved
+      note: >-
+        For each integer d the statement quantifies over all continuous
+        self-maps and requires the induced map on H₁₅(SU(4), ℤ) to be d
+        times the identity. SU4.hasDegree_iff_homology proves the conversion
+        used to apply SU4.main.
+
+acknowledgements: "This formalization uses Lean, Mathlib and Tau Ceti."

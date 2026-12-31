@@ -1,20 +1,45 @@
 # Degrees of self-maps of SU(4)
 
-Lean 4 and mathlib project for Jim Fowler and Chris Kennedy,
+This Lean 4 project proves Corollary B of Jim Fowler and Chris Kennedy,
 [*Constructions of self-maps of SU(4) via Postnikov towers*](https://doi.org/10.4310/HHA.2020.v22.n2.a23),
-Homology, Homotopy and Applications 22 (2020), 387–399. Both statements are on p. 388.
+Homology, Homotopy and Applications 22 (2020), 387–399, p. 388.
 
-**Corollary B is proved without hypotheses.** The theorem
-[`SU4.main`](SU4/Main.lean) says that a continuous self-map of SU(4)
-of degree $d$ exists exactly when $d$ is odd or $8$ divides $d$.
-It uses integral singular cohomology in degree 15. There are no
-`sorry` proofs or project axioms.
+**A continuous self-map of SU(4) of degree $d$ exists exactly when $d$ is odd
+or divisible by eight.** This includes zero and negative degrees. In particular
+the degree can be $-8$ or $-7$, but cannot be $4$. The obstruction comes from
+the way three odd-dimensional cohomology classes interact under pullback.
+
+## Statement for Palomar
+
+[`SU4.selfMapDegrees`](Challenge.lean) uses only Mathlib. It quantifies over
+all continuous self-maps of the group of complex special unitary $4\times4$
+matrices. It asks when the induced endomorphism of $H_{15}(SU(4);\mathbb Z)$
+is $d$ times the identity. Since this group is infinite cyclic, the equation
+is equivalent to sending a fundamental class to $d$ times itself. Choosing
+the opposite orientation gives the same equation for a self-map.
+
+[Solution.lean](Solution.lean) proves that statement without hypotheses.
+[`SU4.hasDegree_iff_homology`](SU4/HomologyDegree.lean) proves that the
+homology equation agrees with the cohomological definition of degree in
+[`SU4.main`](SU4/Main.lean). The Kronecker pairing identifies cohomology
+with the integral dual here, and takes pullback to precomposition with
+the induced homology map. Tau Ceti supplies results used in the proof.
+
+[comparator.json](comparator.json) selects only `SU4.selfMapDegrees`.
+The independent Challenge contains one deliberate `sorry` for Comparator.
+The Solution and its dependencies contain no proof gaps or project axioms.
+Import `Solution` to use the proved declaration. The two files declare
+the same theorem name and must be checked separately.
+
+[formalization.yaml](formalization.yaml) records the source, scope, use of
+AI, and review status following the [Palomar submission guide](https://palomar-registry.org/how-to-submit).
 
 ```lean
-import SU4
+import Solution
 
+#check SU4.selfMapDegrees
+#print axioms SU4.selfMapDegrees
 #check SU4.main
-#print axioms SU4.main
 
 example (d : ℤ) :
     (∃ f : C(SU4.G, SU4.G), SU4.HasDegree f d) ↔ Odd d ∨ 8 ∣ d :=
@@ -45,16 +70,27 @@ lake exe cache get
 lake cache get --package=TauCeti --mappings-only
 lake build
 lake test
+lake comparator
 ```
 
 The mappings file is an index. The default target builds only this project
 and the modules it imports. Avoid the whole-library target `lake build TauCeti`
 and the full Tau Ceti cache download when disk space is limited.
 
-[Audit.lean](Audit.lean) checks examples, the exact statement types and the axiom
-dependencies of imported SU4 declarations. It allows only `propext`,
-`Classical.choice` and `Quot.sound`. The following commands inspect the
-closed theorem, the main steps, and the separate conditional results.
+The expected placeholder warning comes from `Challenge.lean` alone.
+[Audit.lean](Audit.lean) checks examples and the axiom dependencies of the SU4
+library and Solution. It rejects imports of Challenge and allows only
+`propext`, `Classical.choice` and `Quot.sound`. Comparator checks the
+statement and proof independently. Its sandbox requires Linux and Bubblewrap.
+On NixOS, if the sandbox cannot find `dirname`, expose the Nix store paths
+for coreutils and Git on the command's search path.
+
+```sh
+PATH="$(dirname "$(readlink -f "$(command -v dirname)")"):$(dirname "$(readlink -f "$(command -v git)")"):$PATH" lake comparator
+```
+
+The following commands inspect the closed theorem, the main steps, and the
+separate conditional results.
 
 ```lean
 module
@@ -303,3 +339,16 @@ generator calculation is also checked separately.
 - [Square4](SU4/Square4.lean) constructs $Sq^2$ in degree four using
   cup-two and cup-three. [Cartan4](SU4/Cartan4.lean) proves the product
   formula for reductions of integral degree-two classes.
+
+## Credits and license
+
+Jim Fowler is the author and maintainer of this formalization of a result
+by Jim Fowler and Chris Kennedy. Fowler directed the project. OpenAI Codex
+developed the loop-space argument and wrote the Lean proofs, tests and
+documentation. [formalization.yaml](formalization.yaml) describes the use
+of AI and the verification performed.
+
+The formalization is licensed under the [Apache License 2.0](LICENSE).
+[Bundle.lean](SU4/Bundle.lean) adapts an argument by the
+[Tau Ceti contributors](https://github.com/TauCetiProject/TauCeti)
+under the same license.

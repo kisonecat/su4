@@ -2,6 +2,7 @@ module
 
 import Lean
 import SU4
+import Solution
 
 /-! Regression checks for the published statements and the concrete witnesses. -/
 open SU4
@@ -97,6 +98,8 @@ example (u : Generators) (h : AxisTests) (s : ConjugationSigns u)
 #print axioms SU4.HasMultidegree.parity37
 #print axioms SU4.necessity
 #print axioms SU4.main
+#print axioms SU4.hasDegree_iff_homology
+#print axioms SU4.selfMapDegrees
 #print axioms SU4.corollaryB_of_secondary
 #print axioms SU4.corollaryB_of_operations
 #print axioms SU4.Square.cartan
@@ -111,11 +114,12 @@ run_cmd do
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
   let mut checked : Nat := 0
   for mod in env.header.moduleNames, data in env.header.moduleData do
-    unless (`SU4).isPrefixOf mod do continue
+    if mod == `Challenge then throwError "The proof must not import the Challenge"
+    unless (`SU4).isPrefixOf mod || mod == `Solution do continue
     for name in data.constNames do
       for ax in ← collectAxioms name do
         unless allowed.contains ax do
           throwError "{name} depends on unexpected axiom {ax}"
       checked := checked + 1
   if checked == 0 then throwError "No SU4 declarations found"
-  logInfo m!"Checked the dependencies of {checked} SU4 declarations."
+  logInfo m!"Checked the dependencies of {checked} declarations in SU4 and Solution."

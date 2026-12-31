@@ -1,6 +1,6 @@
 name = "su4"
 version = "0.1.0"
-defaultTargets = ["SU4"]
+defaultTargets = ["SU4", "Challenge", "Solution"]
 testDriver = "Audit"
 
 [leanOptions]
@@ -19,6 +19,12 @@ rev = "v4.37.0"
 
 [[lean_lib]]
 name = "SU4"
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Solution"
 
 [[lean_lib]]
 name = "Audit"
